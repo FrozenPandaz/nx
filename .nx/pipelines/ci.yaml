@@ -68,7 +68,3 @@ workflows:
       - name: 'Run validate-package-links for astro-docs'
         script: |
           pnpm exec nx run-many -t validate-package-links -p astro-docs
-      # From .github/workflows/ci.yml (job main-macos)
-      - name: 'Run affected e2e-macos-local'
-        script: |
-          pnpm exec nx affected -t e2e-macos-local
