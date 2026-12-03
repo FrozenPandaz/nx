@@ -16,7 +16,7 @@ workflows:
     # workers adds this many more machines like this one.
     # They start with every run: large runs can finish sooner, and runs usually use more credits.
     # https://nx.dev/docs/reference/nx-cloud/ci-config#jobsjobworkers
-    workers: 3
+    workers: 10
     # Not carried over from GitHub Actions: actions (jdx/mise-action, gradle/actions/setup-gradle).
     env:
       NX_E2E_PORT_POOL: '10000-32767'
