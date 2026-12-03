@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=https://cloud.nx.app/nx-cloud/static/schemas/workflow.schema.json
+# Built from what your GitHub Actions CI runs (.github/workflows/ci.yml).
+# Review the steps before merging.
+triggers:
+  pull-requests:
+    event: PR
+    branches: ['fork-master', 'master']
+  pushes:
+    event: PUSH
+    branches: ['fork-master', 'master']
+
+workflows:
+  main:
+    runs-on: linux-large
+    # Tasks run on this one machine, which fits most workspaces.
+    # workers adds this many more machines like this one.
+    # They start with every run: large runs can finish sooner, and runs usually use more credits.
+    # https://nx.dev/docs/reference/nx-cloud/ci-config#jobsjobworkers
+    workers: 10
+    # Not carried over from GitHub Actions: actions (jdx/mise-action, gradle/actions/setup-gradle).
+    env:
+      NX_E2E_PORT_POOL: '10000-32767'
+      NX_CLOUD_ENABLE_METRICS_COLLECTION: 'true'
+      CARGO_INCREMENTAL: '0'
+      COREPACK_DEFAULT_TO_LATEST: '0'
+      NX_CLOUD_USE_ULTRACACHE: 'true'
+      NX_BATCH_MODE: 'true'
+      NX_E2E_CI_CACHE_KEY: 'e2e-github-linux'
+      SELECTED_PM: 'pnpm'
+      NX_DAEMON: 'true'
+      NX_PERF_LOGGING: 'false'
+      NX_VERBOSE_LOGGING: 'false'
+      NX_NATIVE_LOGGING: 'false'
+      NX_E2E_RUN_E2E: 'true'
+      NX_CLOUD_NO_TIMEOUTS: 'true'
+      NX_ALLOW_NON_CACHEABLE_DTE: 'true'
+      NX_CLOUD_EXPERIMENTAL_POLLING: 'true'
+      NX_FIX_CI_EXPERIMENTAL: 'true'
+      NX_FIX_CI_TRACING: 'true'
+      NX_FIX_CI_STABLE_OUTPUT_SCHEMA: 'true'
+      NX_CLOUD_VERBOSE_LOGGING: 'true'
+    steps:
+      # From .github/workflows/ci.yml (job main-linux)
+      - name: 'Check formatting'
+        script: |
+          pnpm exec nx format:check
+      # From .github/workflows/ci.yml (job main-linux)
+      - name: 'Check that the workspace is in sync'
+        script: |
+          pnpm exec nx sync:check
+      # From .github/workflows/ci.yml (job main-linux)
+      - name: 'Run build for workspace-plugin'
+        script: |
+          pnpm exec nx run-many -t build -p workspace-plugin
+      # From .github/workflows/ci.yml (job main-linux)
+      - name: 'Check conformance'
+        script: |
+          pnpm exec nx conformance:check
+      # From .github/workflows/ci.yml (job main-linux)
+      - name: 'Run check-imports, check-lock-files, check-codeowners'
+        script: |
+          pnpm exec nx run-many -t check-imports check-lock-files check-codeowners
+      # From .github/workflows/ci.yml (job main-linux)
+      - name: 'Run affected lint, oxlint, test, build, e2e, e2e-ci, format-native, lint-native, check-native-was...'
+        script: |
+          pnpm exec nx affected -t lint oxlint test build e2e e2e-ci format-native lint-native check-native-wasm gradle:build-ci vale validate-links format run validate-example
+      # From .github/workflows/ci.yml (job main-linux)
+      - name: 'Run validate-package-links for astro-docs'
+        script: |
+          pnpm exec nx run-many -t validate-package-links -p astro-docs

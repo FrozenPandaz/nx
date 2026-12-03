@@ -1,5 +1,6 @@
 name: CI
 
+# Nx Cloud CI runs the Linux checks, so main-linux only runs by hand; main-macos still runs on every change.
 on:
   push:
     branches:
@@ -8,6 +9,7 @@ on:
   pull_request:
     branches:
       - "**"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -28,6 +30,7 @@ env:
 
 jobs:
   main-linux:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     env:
       NX_BATCH_MODE: 'true'
